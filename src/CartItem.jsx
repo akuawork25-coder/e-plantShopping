@@ -5,158 +5,129 @@ import { removeItem, updateQuantity } from './CartSlice';
 import './CartItem.css';
 
 const CartItem = ({ onContinueShopping }) => {
-    const cart = useSelector(state => state.cart.items);
-    const dispatch = useDispatch();
+  const cart = useSelector(state => state.cart.items);
+  const dispatch = useDispatch();
 
-    // Calculate total amount of all items
-    const calculateTotalAmount = () => {
-        let total = 0;
+  const calculateTotalAmount = () => {
+    return cart.reduce(
+      (total, item) =>
+        total + parseFloat(item.cost.substring(1)) * item.quantity,
+      0
+    ).toFixed(2);
+  };
 
-        cart.forEach(item => {
-            const price = parseFloat(item.cost.substring(1));
-            total += price * item.quantity;
-        });
+  const handleContinueShopping = (e) => {
+    onContinueShopping(e);
+  };
 
-        return total.toFixed(2);
-    };
+  const handleIncrement = (item) => {
+    dispatch(updateQuantity({
+      name: item.name,
+      quantity: item.quantity + 1,
+    }));
+  };
 
-    // Continue shopping
-    const handleContinueShopping = (e) => {
-        e.preventDefault();
-        onContinueShopping(e);
-    };
+  const handleDecrement = (item) => {
+    if (item.quantity > 1) {
+      dispatch(updateQuantity({
+        name: item.name,
+        quantity: item.quantity - 1,
+      }));
+    } else {
+      dispatch(removeItem(item.name));
+    }
+  };
 
-    // Checkout
-    const handleCheckoutShopping = (e) => {
-        alert('Functionality to be added for future reference');
-    };
+  const handleRemove = (item) => {
+    dispatch(removeItem(item.name));
+  };
 
-    // Increase quantity
-    const handleIncrement = (item) => {
-        dispatch(updateQuantity({
-            name: item.name,
-            quantity: item.quantity + 1
-        }));
-    };
-
-    // Decrease quantity
-    const handleDecrement = (item) => {
-        if (item.quantity > 1) {
-            dispatch(updateQuantity({
-                name: item.name,
-                quantity: item.quantity - 1
-            }));
-        } else {
-            dispatch(removeItem(item.name));
-        }
-    };
-
-    // Remove item
-    const handleRemove = (item) => {
-        dispatch(removeItem(item.name));
-    };
-
-    // Calculate individual item subtotal
-    const calculateTotalCost = (item) => {
-        const price = parseFloat(item.cost.substring(1));
-        return (price * item.quantity).toFixed(2);
-    };
-
+  const calculateTotalCost = (item) => {
     return (
-        <div className="cart-container">
+      parseFloat(item.cost.substring(1)) * item.quantity
+    ).toFixed(2);
+  };
 
-            <h2 style={{ color: 'black' }}>
-                Total Cart Amount: ${calculateTotalAmount()}
-            </h2>
+  const handleCheckoutShopping = () => {
+    alert('Functionality to be added for future reference');
+  };
 
-            {cart.length === 0 ? (
-                <h3>Your cart is empty.</h3>
-            ) : (
-                <div>
-                    {cart.map(item => (
-                        <div className="cart-item" key={item.name}>
+  return (
+    <div className="cart-container">
+      <h2 style={{ color: 'black' }}>
+        Total Cart Amount: ${calculateTotalAmount()}
+      </h2>
 
-                            <img
-                                className="cart-item-image"
-                                src={item.image}
-                                alt={item.name}
-                            />
-
-                            <div className="cart-item-details">
-
-                                <div className="cart-item-name">
-                                    {item.name}
-                                </div>
-
-                                <div className="cart-item-cost">
-                                    {item.cost}
-                                </div>
-
-                                <div className="cart-item-quantity">
-
-                                    <button
-                                        className="cart-item-button cart-item-button-dec"
-                                        onClick={() => handleDecrement(item)}
-                                    >
-                                        -
-                                    </button>
-
-                                    <span className="cart-item-quantity-value">
-                                        {item.quantity}
-                                    </span>
-
-                                    <button
-                                        className="cart-item-button cart-item-button-inc"
-                                        onClick={() => handleIncrement(item)}
-                                    >
-                                        +
-                                    </button>
-
-                                </div>
-
-                                <div className="cart-item-total">
-                                    Total: ${calculateTotalCost(item)}
-                                </div>
-
-                                <button
-                                    className="cart-item-delete"
-                                    onClick={() => handleRemove(item)}
-                                >
-                                    Delete
-                                </button>
-
-                            </div>
-                        </div>
-                    ))}
-                </div>
-            )}
-
-            <div
-                style={{ marginTop: '20px', color: 'black' }}
-                className="total_cart_amount"
+      {cart.length === 0 ? (
+        <p>Your cart is empty.</p>
+      ) : (
+        cart.map(item => (
+          <div className="cart-item" key={item.name}>
+            <img
+              className="cart-item-image"
+              src={item.image}
+              alt={item.name}
             />
 
-            <div className="continue_shopping_btn">
+            <div className="cart-item-details">
+              <div className="cart-item-name">{item.name}</div>
 
+              <div className="cart-item-cost">{item.cost}</div>
+
+              <div className="cart-item-quantity">
                 <button
-                    className="get-started-button"
-                    onClick={handleContinueShopping}
+                  className="cart-item-button cart-item-button-dec"
+                  onClick={() => handleDecrement(item)}
                 >
-                    Continue Shopping
+                  -
                 </button>
 
-                <br />
+                <span className="cart-item-quantity-value">
+                  {item.quantity}
+                </span>
 
                 <button
-                    className="get-started-button1"
-                    onClick={handleCheckoutShopping}
+                  className="cart-item-button cart-item-button-inc"
+                  onClick={() => handleIncrement(item)}
                 >
-                    Checkout
+                  +
                 </button>
+              </div>
 
+              <div className="cart-item-total">
+                Total: ${calculateTotalCost(item)}
+              </div>
+
+              <button
+                className="cart-item-delete"
+                onClick={() => handleRemove(item)}
+              >
+                Delete
+              </button>
             </div>
-        </div>
-    );
+          </div>
+        ))
+      )}
+
+      <div className="continue_shopping_btn">
+        <button
+          className="get-started-button"
+          onClick={handleContinueShopping}
+        >
+          Continue Shopping
+        </button>
+
+        <br />
+
+        <button
+          className="get-started-button1"
+          onClick={handleCheckoutShopping}
+        >
+          Checkout
+        </button>
+      </div>
+    </div>
+  );
 };
 
 export default CartItem;
