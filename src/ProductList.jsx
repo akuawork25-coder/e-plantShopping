@@ -180,11 +180,12 @@ function ProductList({ onHomeClick }) {
                                                     </div>
 
                                                     <button
-                                                        className="product-button"
-                                                        onClick={() => handleAddToCart(plant)}
-                                                    >
-                                                        {cartItem ? 'Add More' : 'Add to Cart'}
-                                                    </button>
+                                                className={`product-button ${cartItem ? 'added-to-cart' : ''}`}
+                                                onClick={() => handleAddToCart(plant)}
+                                                disabled={!!cartItem}
+                                            >
+                                                {cartItem ? 'Added to Cart' : 'Add to Cart'}
+                                            </button>
                                                 </div>
                                             );
                                         })}

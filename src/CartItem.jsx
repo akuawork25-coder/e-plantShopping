@@ -8,17 +8,27 @@ const CartItem = ({ onContinueShopping }) => {
     const cart = useSelector(state => state.cart.items);
     const dispatch = useDispatch();
 
-    // Calculate total amount for all products
+    // Calculate total amount of all items
     const calculateTotalAmount = () => {
-        return cart.reduce((total, item) => {
-            return total + Number(item.cost.replace('$', '')) * item.quantity;
-        }, 0).toFixed(2);
+        let total = 0;
+
+        cart.forEach(item => {
+            const price = parseFloat(item.cost.substring(1));
+            total += price * item.quantity;
+        });
+
+        return total.toFixed(2);
     };
 
     // Continue shopping
     const handleContinueShopping = (e) => {
         e.preventDefault();
-        onContinueShopping();
+        onContinueShopping(e);
+    };
+
+    // Checkout
+    const handleCheckoutShopping = (e) => {
+        alert('Functionality to be added for future reference');
     };
 
     // Increase quantity
@@ -41,16 +51,15 @@ const CartItem = ({ onContinueShopping }) => {
         }
     };
 
-    // Remove item from cart
+    // Remove item
     const handleRemove = (item) => {
         dispatch(removeItem(item.name));
     };
 
-    // Calculate total cost for an individual item
+    // Calculate individual item subtotal
     const calculateTotalCost = (item) => {
-        return (
-            Number(item.cost.replace('$', '')) * item.quantity
-        ).toFixed(2);
+        const price = parseFloat(item.cost.substring(1));
+        return (price * item.quantity).toFixed(2);
     };
 
     return (
@@ -64,7 +73,7 @@ const CartItem = ({ onContinueShopping }) => {
                 <h3>Your cart is empty.</h3>
             ) : (
                 <div>
-                    {cart.map((item) => (
+                    {cart.map(item => (
                         <div className="cart-item" key={item.name}>
 
                             <img
@@ -125,8 +134,7 @@ const CartItem = ({ onContinueShopping }) => {
             <div
                 style={{ marginTop: '20px', color: 'black' }}
                 className="total_cart_amount"
-            >
-            </div>
+            />
 
             <div className="continue_shopping_btn">
 
@@ -139,12 +147,14 @@ const CartItem = ({ onContinueShopping }) => {
 
                 <br />
 
-                <button className="get-started-button1">
+                <button
+                    className="get-started-button1"
+                    onClick={handleCheckoutShopping}
+                >
                     Checkout
                 </button>
 
             </div>
-
         </div>
     );
 };
